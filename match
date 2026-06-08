@@ -1,0 +1,16 @@
+# Fuzzy matching avec ta table
+from rapidfuzz import process, fuzz
+
+def resolve_client_code(extracted_name: str, client_table: list[dict]) -> dict:
+    names = [c["nom"] for c in client_table]
+    match, score, idx = process.extractOne(
+        extracted_name, 
+        names, 
+        scorer=fuzz.token_sort_ratio
+    )
+    return {
+        "code": client_table[idx]["code"] if score >= 80 else None,
+        "confidence": score,
+        "matched_name": match,
+        "needs_review": score < 80
+    }
